@@ -1,6 +1,6 @@
 # cpa-plusins
 
-CLIProxyAPI 自定义插件商店，提供 CommandCode 和 New API 两个提供商插件。添加本商店后，可在 CLIProxyAPI 管理页面安装插件，再通过各插件的管理页面配置账号和上游服务。
+CLIProxyAPI 自定义插件商店，收录 CommandCode、New API 和 Antigravity 提供商插件。添加本商店后，可在 CLIProxyAPI 管理页面安装插件，再通过各插件的管理页面配置账号和上游服务。
 
 ## 可用插件
 
@@ -8,14 +8,15 @@ CLIProxyAPI 自定义插件商店，提供 CommandCode 和 New API 两个提供�
 |---|---|---|---|
 | CommandCode Provider | 接入 CommandCode，提供认证、模型发现、请求转发和额度查询 | [CommandCode 使用说明](https://github.com/careerisx/commandcode-cliproxyapi-provider#readme) | [Releases](https://github.com/careerisx/commandcode-cliproxyapi-provider/releases) |
 | New API Provider | 按认证配置上游站点，适配 Chat Completions、Messages、Responses，查看模型和额度 | [New API 使用说明](https://github.com/careerisx/newapi-cliproxy-provider#readme) | [Releases](https://github.com/careerisx/newapi-cliproxy-provider/releases) |
+| agy-cliproxyapi-provider | 通过 Antigravity CLI 接入模型，支持多账号、流式响应、工具调用和额度查询 | [Antigravity 插件使用说明](https://github.com/careerisx/agy-cliproxyapi-provider/blob/main/README.zh-CN.md) | [Releases](https://github.com/careerisx/agy-cliproxyapi-provider/releases) |
 
-两个插件可按需安装，不要求同时启用。
+各插件可按需安装。
 
 ## 使用条件
 
 - 使用支持原生动态插件的 CLIProxyAPI v8，不能使用禁用插件功能的宿主构建。
-- 当前提供的预编译插件面向 **Linux x86_64（`linux/amd64`）**，不是 Windows、macOS 或 ARM64 安装包。
-- 运行环境需要兼容插件依赖的 glibc；不要直接将其当作 Alpine/musl 插件使用。
+- 预编译包面向 **Linux x86_64（`linux/amd64`）**，运行环境需兼容 glibc。
+- `agy-cliproxyapi-provider` 需要在运行 CLIProxyAPI 的机器或容器中安装 Antigravity CLI（`agy`）。
 - 宿主能够访问商店索引、GitHub Release 下载地址以及对应插件的上游服务。
 - 准备好 CLIProxyAPI 管理页面的访问凭据；上游账号或 API key 按各插件说明配置。
 
@@ -38,7 +39,7 @@ plugins:
 ### 2. 安装并配置
 
 1. 保存配置并重启 CLIProxyAPI，使商店源配置生效。
-2. 打开 CLIProxyAPI 管理页面中的插件商店，找到 CommandCode Provider 或 New API Provider。
+2. 打开 CLIProxyAPI 管理页面中的插件商店，搜索所需插件的名称。
 3. 安装所需插件。如果宿主提示需要重启，请按提示操作。
 4. 按对应插件的使用说明启用插件，并在其管理页面添加认证。
 5. 在宿主中确认模型已可用，再在客户端选择对应模型。
@@ -47,18 +48,19 @@ plugins:
 
 ## 方式二：手动安装
 
-不通过插件商店时，可从各插件的 Releases 页面下载对应版本的 `linux_amd64.zip` 和同一 Release 的 `checksums.txt`。
+手动安装时，从插件的 Releases 页面下载与宿主系统和架构匹配的 ZIP，以及同一 Release 的 `checksums.txt`。
 
 | 插件 | ZIP 文件名格式 | 解压后的插件文件 |
 |---|---|---|
 | CommandCode | `commandcode-cliproxyapi-provider_<版本>_linux_amd64.zip` | `commandcode-cliproxyapi-provider.so` |
 | New API | `newapi-provider_<版本>_linux_amd64.zip` | `newapi-provider.so` |
+| agy-cliproxyapi-provider | `agy-cliproxyapi-provider_<版本>_linux_amd64.zip` | `agy-cliproxyapi-provider.so` |
 
 操作步骤：
 
 1. 下载所需插件的 ZIP 和校验和文件到同一目录。
 2. 可执行 `sha256sum -c checksums.txt` 检查下载文件是否完整。
-3. 停止 CLIProxyAPI，将 ZIP 中的 `.so` 解压到宿主配置的 `plugins.dir` 目录，不要只复制 ZIP。
+3. 停止 CLIProxyAPI，将 ZIP 中的动态库解压到宿主配置的 `plugins.dir` 目录。
 4. 确认 `plugins.enabled: true`，并按对应插件说明配置启用项。
 5. 启动 CLIProxyAPI，检查插件是否加载，再配置认证。
 
@@ -69,9 +71,9 @@ plugins:
 | 操作 | 建议方式 |
 |---|---|
 | 商店更新 | 在插件商店检查更新并安装；提示需重启时重启宿主 |
-| 手动更新 | 停止宿主，备份原插件和配置，使用新版本 ZIP 中的 `.so` 替换旧文件，再启动宿主 |
+| 手动更新 | 停止宿主，备份原插件和配置，使用新版本 ZIP 中的动态库替换旧文件，再启动宿主 |
 | 暂时停用 | 按插件文档将对应配置中的 `enabled` 设为 `false`，使配置生效 |
-| 卸载 | 使用宿主提供的卸载操作；手动卸载时先停止宿主，再移除对应 `.so` 和不再使用的启用配置 |
+| 卸载 | 使用宿主提供的卸载操作；手动卸载时先停止宿主，再移除对应动态库和不再使用的启用配置 |
 
 更新或卸载前建议备份宿主配置和认证文件。不要为了清理插件而删除整个认证目录。
 
