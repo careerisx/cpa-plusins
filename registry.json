@@ -34,7 +34,7 @@
       "description": "Use Google Antigravity models in CLIProxyAPI through the official agy CLI, with support for multiple accounts, streaming, and client tool calls.",
       "author": "longafterx",
       "repository": "https://github.com/careerisx/agy-cliproxyapi-provider",
-      "version": "0.12.0",
+      "version": "0.12.1",
       "logo": "https://raw.githubusercontent.com/careerisx/agy-cliproxyapi-provider/main/internal/plugin/assets/agy-relay.svg",
       "homepage": "https://github.com/careerisx/agy-cliproxyapi-provider#readme",
       "license": "MIT",
